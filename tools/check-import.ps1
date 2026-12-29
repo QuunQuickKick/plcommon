@@ -11,12 +11,13 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$SnapshotDir = (Split-Path -Parent $PSScriptRoot),
+  [string]$SnapshotDir = '',
   [string]$PinFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
 
+if (-not $SnapshotDir) { $SnapshotDir = Split-Path -Parent $PSScriptRoot }
 if (-not $PinFile) {
   $parent = Split-Path -Parent $SnapshotDir
   $leaf = Split-Path -Leaf $SnapshotDir

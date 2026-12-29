@@ -20,12 +20,13 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$ConsumerRoot,
-  [string]$Source = (Split-Path -Parent $PSScriptRoot),
+  [string]$Source = '',
   [string]$Ref = 'HEAD',
   [string]$SnapshotRelative = 'common\pltools-common'
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $Source) { $Source = Split-Path -Parent $PSScriptRoot }
 
 function Fail([string]$msg) {
   Write-Host "ERROR: $msg" -ForegroundColor Red
