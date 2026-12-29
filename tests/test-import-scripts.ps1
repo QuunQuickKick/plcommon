@@ -108,6 +108,25 @@ try {
   } else {
     Check $false 'pin file for local clone exists'
   }
+
+  # A public https origin is recorded and accepted by the check script.
+  & git -C $clone remote set-url origin 'https://github.com/example/pltools-common.git'
+  if ($LASTEXITCODE -ne 0) { throw 'git remote set-url (https) failed' }
+  $consumer3 = Join-Path $tempBase 'consumer3'
+  New-Item -ItemType Directory -Path $consumer3 -Force | Out-Null
+  & git -C $consumer3 init -q
+  $code = Run-Script $syncScript @('-ConsumerRoot', $consumer3, '-Source', $clone, '-Ref', 'HEAD')
+  Check ($code -eq 0) 'sync with a public https origin succeeds'
+  $pin3Path = Join-Path $consumer3 'common\pltools-common.pin.json'
+  if (Test-Path -LiteralPath $pin3Path) {
+    $pin3 = Get-Content -Raw -LiteralPath $pin3Path | ConvertFrom-Json
+    Check ([string]$pin3.repository -eq 'https://github.com/example/pltools-common.git') 'public https origin is recorded'
+    $code = Run-Script $checkScript @('-SnapshotDir', (Join-Path $consumer3 'common\pltools-common'),
+                                      '-PinFile', $pin3Path)
+    Check ($code -eq 0) 'check accepts the recorded public origin'
+  } else {
+    Check $false 'pin file for public origin exists'
+  }
 } finally {
   Remove-Item -LiteralPath $tempBase -Recurse -Force -ErrorAction SilentlyContinue
 }

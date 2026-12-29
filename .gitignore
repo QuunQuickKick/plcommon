@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright (c) 2026 QQK
 # Build outputs
 /build/
 /out/
@@ -33,5 +35,6 @@ __pycache__/
 .vscode/
 .idea/
 *.user
+CMakeUserPresets.json
 Thumbs.db
 .DS_Store

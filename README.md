@@ -72,3 +72,6 @@ pltools の各ツールは静的 CRT（`MultiThreaded`）を使用します。
 BSD-3-Clause。`LICENSE` を参照してください。Windows SDK / WIC は OS の構成要素で、
 このリポジトリには同梱しません。このリポジトリが同梱するサードパーティの
 ソースコードはありません。
+
+コントリビューションのルールは [CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の
+報告方法は [SECURITY.md](SECURITY.md) を参照してください。
