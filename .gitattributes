@@ -1,0 +1,15 @@
+# Normalize text files to LF in the repository and in working trees. This
+# keeps the SHA-256 values in consumer pin files stable across Windows and
+# Unix checkouts.
+* text=auto eol=lf
+
+# Future binary fixtures must stay untouched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.tif binary
+*.tiff binary
+*.ico binary
+*.zip binary
