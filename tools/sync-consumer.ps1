@@ -46,7 +46,12 @@ if (-not (Test-Path -LiteralPath (Join-Path $ConsumerRoot '.git'))) {
 }
 
 $refSpec = "${Ref}^{commit}"
-$commit = & git -C $Source rev-parse --verify $refSpec 2>$null
+$commit = $null
+try {
+  $commit = & git -C $Source rev-parse --verify $refSpec 2>$null
+} catch {
+  $commit = $null
+}
 if ($LASTEXITCODE -ne 0 -or -not $commit) { Fail "cannot resolve commit '$Ref' in $Source" }
 $commit = ([string]$commit).Trim()
 
@@ -78,8 +83,11 @@ try {
   $version = ((Get-Content -Raw -LiteralPath (Join-Path $extract 'VERSION')) -replace "`r`n", "`n").Trim()
 
   $repoUrl = ''
-  $origin = & git -C $Source remote get-url origin 2>$null
-  if ($LASTEXITCODE -eq 0 -and $origin) { $repoUrl = ([string]$origin).Trim() }
+  $remotes = @(& git -C $Source remote)
+  if ($LASTEXITCODE -eq 0 -and ($remotes -contains 'origin')) {
+    $origin = & git -C $Source remote get-url origin
+    if ($LASTEXITCODE -eq 0 -and $origin) { $repoUrl = ([string]$origin).Trim() }
+  }
 
   $files = New-Object System.Collections.Generic.List[object]
   $rootFull = [System.IO.Path]::GetFullPath($extract).TrimEnd('\')
