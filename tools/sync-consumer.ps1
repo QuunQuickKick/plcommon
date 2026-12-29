@@ -45,9 +45,10 @@ if (-not (Test-Path -LiteralPath (Join-Path $ConsumerRoot '.git'))) {
   Fail "consumer is not a git working tree: $ConsumerRoot"
 }
 
-$commit = (& git -C $Source rev-parse --verify "$Ref^{commit}" 2>$null | Select-Object -First 1)
+$refSpec = "${Ref}^{commit}"
+$commit = & git -C $Source rev-parse --verify $refSpec 2>$null
 if ($LASTEXITCODE -ne 0 -or -not $commit) { Fail "cannot resolve commit '$Ref' in $Source" }
-$commit = $commit.Trim()
+$commit = ([string]$commit).Trim()
 
 $dirty = (& git -C $Source status --porcelain)
 if ($LASTEXITCODE -ne 0) { Fail 'git status failed in the common core repository' }
@@ -77,8 +78,8 @@ try {
   $version = ((Get-Content -Raw -LiteralPath (Join-Path $extract 'VERSION')) -replace "`r`n", "`n").Trim()
 
   $repoUrl = ''
-  $origin = (& git -C $Source remote get-url origin 2>$null | Select-Object -First 1)
-  if ($LASTEXITCODE -eq 0 -and $origin) { $repoUrl = $origin.Trim() }
+  $origin = & git -C $Source remote get-url origin 2>$null
+  if ($LASTEXITCODE -eq 0 -and $origin) { $repoUrl = ([string]$origin).Trim() }
 
   $files = New-Object System.Collections.Generic.List[object]
   $rootFull = [System.IO.Path]::GetFullPath($extract).TrimEnd('\')
